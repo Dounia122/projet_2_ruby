@@ -1,0 +1,14 @@
+<div class="comment-card" id="<%= dom_id(comment) %>">
+  <div class="avatar">
+    <% if comment.user&.email %>
+      <%= image_tag "https://www.gravatar.com/avatar/#{Digest::MD5.hexdigest(comment.user.email.downcase)}?s=40&d=identicon", alt: comment.user.username %>
+    <% else %>
+      <div class="initials"><%= comment.user&.username.to_s.first&.upcase || "U" %></div>
+    <% end %>
+  </div>
+
+  <div class="comment-body">
+    <div class="comment-meta"><strong><%= comment.user&.username || "Anonyme" %></strong> · <span class="muted"><%= time_ago_in_words(comment.created_at) %></span></div>
+    <div class="comment-text"><%= simple_format(h(comment.content)) %></div>
+  </div>
+</div>

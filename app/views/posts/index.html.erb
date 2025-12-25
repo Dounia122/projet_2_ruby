@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <title>Blog - Liste et Détail</title>
+  <!-- Google Fonts pour un design plus moderne -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+  
+  <!-- Font Awesome pour les icônes -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <style>
+    /* Variables CSS modernes */
+    :root {
+      --primary-color: #4361ee;
+      --primary-dark: #3a56d4;
+      --secondary-color: #7209b7;
+      --accent-color: #f72585;
+      --light-color: #f8f9fa;
+      --dark-color: #2d3436;
+      --gray-light: #e9ecef;
+      --gray-medium: #adb5bd;
+      --gray-dark: #495057;
+      --success-color: #4cc9f0;
+      --warning-color: #f8961e;
+      --shadow-sm: 0 2px 8px rgba(0,0,0,0.08);
+      --shadow-md: 0 4px 12px rgba(0,0,0,0.12);
+      --shadow-lg: 0 10px 25px rgba(0,0,0,0.15);
+      --border-radius: 12px;
+      --border-radius-sm: 8px;
+      --transition: all 0.3s ease;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%);
+      color: var(--dark-color);
+      line-height: 1.6;
+      padding: 20px;
+      min-height: 100vh;
+    }
+
+    .container {
+      display: flex;
+      gap: 30px;
+      max-width: 1600px;
+      margin: 0 auto;
+      height: calc(100vh - 40px);
+    }
+
+    /* Section liste des posts */
+    .posts-list {
+      width: 42%;
+      background: white;
+      border-radius: var(--border-radius);
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border: 1px solid rgba(0,0,0,0.05);
+    }
+
+    .posts-header {
+      padding: 25px 25px 15px;
+      border-bottom: 1px solid var(--gray-light);
+      background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+      color: white;
+    }
+
+    .posts-header h1 {
+      font-family: 'Poppins', sans-serif;
+      font-size: 1.8rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .posts-header h1 i {
+      font-size: 1.6rem;
+    }
+
+    .posts-count {
+      font-size: 0.9rem;
+      opacity: 0.9;
+    }
+
+    .filters {
+      padding: 20px;
+      background: white;
+      border-bottom: 1px solid var(--gray-light);
+    }
+
+    .filters form {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .filter-group label {
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--gray-dark);
+    }
+
+    .filters select, .filters input[type="text"] {
+      padding: 10px 14px;
+      border-radius: var(--border-radius-sm);
+      border: 1px solid var(--gray-medium);
+      font-size: 0.95rem;
+      font-family: 'Inter', sans-serif;
+      background: white;
+      min-width: 150px;
+      transition: var(--transition);
+    }
+
+    .filters select:focus, .filters input[type="text"]:focus {
+      outline: none;
+      border-color: var(--primary-color);
+      box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.1);
+    }
+
+    .filters input[type="text"] {
+      flex-grow: 1;
+      min-width: 180px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%23999' viewBox='0 0 16 16'%3E%3Cpath d='M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: 14px center;
+      padding-left: 40px;
+    }
+
+    .btn {
+      background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+      color: white;
+      padding: 10px 22px;
+      border: none;
+      border-radius: var(--border-radius-sm);
+      cursor: pointer;
+      font-weight: 600;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.95rem;
+      transition: var(--transition);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: fit-content;
+      align-self: flex-end;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 12px rgba(67, 97, 238, 0.25);
+    }
+
+    .btn i {
+      font-size: 0.9rem;
+    }
+
+    .posts-scroll {
+      overflow-y: auto;
+      padding: 20px;
+      flex-grow: 1;
+    }
+
+    /* Cartes des posts améliorées */
+    .card {
+      display: block;
+      background: white;
+      padding: 20px;
+      border-radius: var(--border-radius-sm);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 18px;
+      cursor: pointer;
+      transition: var(--transition);
+      color: inherit;
+      text-decoration: none;
+      border-left: 4px solid transparent;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card:hover, .card:focus, .card.active {
+      background: #f8faff;
+      box-shadow: var(--shadow-lg);
+      transform: translateY(-3px);
+      border-left-color: var(--primary-color);
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .card.active {
+      background: linear-gradient(to right, #f8faff, #eef2ff);
+    }
+
+    .card::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+      opacity: 0;
+      transition: var(--transition);
+    }
+
+    .card:hover::after, .card.active::after {
+      opacity: 1;
+    }
+
+    .card h2 {
+      margin: 0 0 10px;
+      font-size: 1.3rem;
+      color: var(--dark-color);
+      line-height: 1.3;
+      font-weight: 600;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    .meta {
+      font-size: 0.85rem;
+      color: var(--gray-dark);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .author {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 500;
+    }
+
+    .author i {
+      color: var(--primary-color);
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .status-published {
+      background: rgba(76, 201, 240, 0.15);
+      color: var(--success-color);
+    }
+
+    .status-draft {
+      background: rgba(248, 150, 30, 0.15);
+      color: var(--warning-color);
+    }
+
+    .card p {
+      margin: 0 0 15px;
+      color: var(--gray-dark);
+      line-height: 1.5;
+      font-size: 0.95rem;
+    }
+
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 15px;
+    }
+
+    .comments-count {
+      font-size: 0.9rem;
+      color: var(--gray-medium);
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .comments-count i {
+      color: var(--accent-color);
+    }
+
+    .date {
+      font-size: 0.8rem;
+      color: var(--gray-medium);
+    }
+
+    /* Section détail du post */
+    .post-detail {
+      width: 58%;
+      background: white;
+      padding: 30px;
+      border-radius: var(--border-radius);
+      box-shadow: var(--shadow-md);
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      border: 1px solid rgba(0,0,0,0.05);
+    }
+
+    .post-detail h1 {
+      margin: 0 0 12px;
+      font-size: 2.2rem;
+      color: var(--dark-color);
+      font-weight: 700;
+      font-family: 'Poppins', sans-serif;
+      line-height: 1.2;
+    }
+
+    .post-detail .meta {
+      font-size: 0.95rem;
+      margin-bottom: 25px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--gray-light);
+    }
+
+    .post-detail .body {
+      font-size: 1.05rem;
+      line-height: 1.7;
+      color: var(--dark-color);
+      margin-bottom: 35px;
+      white-space: pre-wrap;
+    }
+
+    .post-detail .body p {
+      margin-bottom: 1.2em;
+    }
+
+    .comments-section {
+      margin-top: auto;
+    }
+
+    .comments-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid var(--primary-color);
+    }
+
+    .comments-header h3 {
+      margin: 0;
+      color: var(--dark-color);
+      font-weight: 600;
+      font-size: 1.4rem;
+      font-family: 'Poppins', sans-serif;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .comments-count-badge {
+      background: var(--accent-color);
+      color: white;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .comments-list {
+      margin-bottom: 30px;
+      max-height: 400px;
+      overflow-y: auto;
+      padding-right: 10px;
+    }
+
+    /* Personnalisation de la scrollbar */
+    .comments-list::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .comments-list::-webkit-scrollbar-track {
+      background: #f1f1f1;
+      border-radius: 10px;
+    }
+
+    .comments-list::-webkit-scrollbar-thumb {
+      background: var(--primary-color);
+      border-radius: 10px;
+    }
+
+    .comment {
+      background: #f8f9fa;
+      padding: 18px;
+      margin-bottom: 16px;
+      border-radius: var(--border-radius-sm);
+      border-left: 3px solid var(--primary-color);
+      transition: var(--transition);
+    }
+
+    .comment:hover {
+      background: #f0f3ff;
+      transform: translateX(5px);
+    }
+
+    .comment strong {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--dark-color);
+      font-weight: 600;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .comment strong i {
+      color: var(--primary-color);
+      font-size: 0.9rem;
+    }
+
+    .comment p {
+      margin: 0;
+      color: var(--gray-dark);
+      line-height: 1.5;
+      font-size: 0.95rem;
+    }
+
+    .comment-date {
+      font-size: 0.8rem;
+      color: var(--gray-medium);
+      margin-top: 10px;
+      text-align: right;
+    }
+
+    /* Formulaire de commentaire */
+    .comment-form-wrap {
+      background: #f8f9fa;
+      padding: 25px;
+      border-radius: var(--border-radius-sm);
+      border: 1px solid var(--gray-light);
+      margin-top: 20px;
+    }
+
+    .comment-form-wrap h4 {
+      margin: 0 0 18px;
+      color: var(--dark-color);
+      font-weight: 600;
+      font-family: 'Poppins', sans-serif;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .comment-form-wrap h4 i {
+      color: var(--primary-color);
+    }
+
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 500;
+      color: var(--gray-dark);
+    }
+
+    .form-group textarea {
+      width: 100%;
+      padding: 14px;
+      border-radius: var(--border-radius-sm);
+      border: 1px solid var(--gray-medium);
+      font-family: 'Inter', sans-serif;
+      font-size: 1rem;
+      resize: vertical;
+      min-height: 100px;
+      transition: var(--transition);
+    }
+
+    .form-group textarea:focus {
+      outline: none;
+      border-color: var(--primary-color);
+      box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.1);
+    }
+
+    .btn-submit {
+      background: linear-gradient(135deg, var(--accent-color), #e1156d);
+      color: white;
+      padding: 12px 24px;
+      border: none;
+      border-radius: var(--border-radius-sm);
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 1rem;
+      transition: var(--transition);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-submit:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 12px rgba(247, 37, 133, 0.25);
+    }
+
+    /* Message vide */
+    .empty-msg {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--gray-medium);
+      font-style: italic;
+      font-size: 1.1rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .empty-msg i {
+      font-size: 3rem;
+      color: var(--gray-light);
+      margin-bottom: 10px;
+    }
+
+    /* Animation d'entrée */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(15px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .fade-in {
+      animation: fadeIn 0.4s ease-out;
+    }
+
+    /* Responsive */
+    @media (max-width: 1100px) {
+      .container {
+        flex-direction: column;
+        height: auto;
+      }
+      
+      .posts-list, .post-detail {
+        width: 100%;
+        height: auto;
+      }
+      
+      .posts-list {
+        max-height: 500px;
+      }
+      
+      .posts-scroll {
+        max-height: 300px;
+      }
+    }
+
+    @media (max-width: 768px) {
+      body {
+        padding: 15px;
+      }
+      
+      .posts-header {
+        padding: 20px 20px 15px;
+      }
+      
+      .posts-header h1 {
+        font-size: 1.5rem;
+      }
+      
+      .filters form {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      
+      .filter-group {
+        width: 100%;
+      }
+      
+      .filters select, .filters input[type="text"] {
+        width: 100%;
+        min-width: auto;
+      }
+      
+      .btn {
+        width: 100%;
+        justify-content: center;
+      }
+      
+      .post-detail {
+        padding: 20px;
+      }
+      
+      .post-detail h1 {
+        font-size: 1.8rem;
+      }
+    }
+
+    @media (max-width: 480px) {
+      body {
+        padding: 10px;
+      }
+      
+      .container {
+        gap: 20px;
+      }
+      
+      .posts-header, .filters, .posts-scroll, .post-detail {
+        padding: 15px;
+      }
+      
+      .card {
+        padding: 15px;
+      }
+      
+      .post-detail h1 {
+        font-size: 1.5rem;
+      }
+      
+      .comment-form-wrap {
+        padding: 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+
+    <!-- Liste des posts + filtres -->
+    <div class="posts-list">
+      <div class="posts-header">
+        <h1><i class="fas fa-blog"></i> Blog Posts</h1>
+        <p class="posts-count">
+          <%= @posts.count %> post<%= "s" if @posts.count != 1 %> trouvé<%= "s" if @posts.count != 1 %>
+        </p>
+      </div>
+
+      <div class="filters">
+        <%= form_with url: posts_path, method: :get, local: true, class: "filters-form" do %>
+          <div class="filter-group">
+            <label for="status"><i class="fas fa-filter"></i> Statut</label>
+            <%= select_tag :status,
+              options_for_select([["Tous les statuts", ""], ["Publiés", "published"], ["Brouillons", "draft"]], params[:status]),
+              class: "input" %>
+          </div>
+          
+          <div class="filter-group">
+            <label for="author_id"><i class="fas fa-user"></i> Auteur</label>
+            <%= select_tag :author_id,
+              options_from_collection_for_select(User.all, :id, :username, params[:author_id]),
+              include_blank: "Tous les auteurs",
+              class: "input" %>
+          </div>
+          
+          <div class="filter-group">
+            <label for="q"><i class="fas fa-search"></i> Recherche</label>
+            <%= text_field_tag :q, params[:q], placeholder: "Titre ou contenu...", class: "input" %>
+          </div>
+          
+          <%= submit_tag "Appliquer", class: "btn" %>
+        <% end %>
+      </div>
+
+      <div class="posts-scroll">
+        <% if @posts.any? %>
+          <% @posts.each do |post| %>
+            <%= link_to posts_path(post_id: post.id, status: params[:status], author_id: params[:author_id], q: params[:q]), 
+                class: "card #{'active' if post == @selected_post} fade-in" do %>
+              <h2><%= post.title %></h2>
+              <div class="meta">
+                <span class="author">
+                  <i class="fas fa-user-circle"></i>
+                  <%= post.user&.username || "Anonyme" %>
+                </span>
+                <span class="status-badge <%= "status-#{post.status}" %>">
+                  <i class="fas fa-<%= post.status == 'published' ? 'globe' : 'edit' %>"></i>
+                  <%= (post.respond_to?(:status_name) ? post.status_name : post.status.to_s.capitalize) %>
+                </span>
+              </div>
+              <p><%= truncate(post.body.to_s, length: 150) %></p>
+              <div class="card-footer">
+                <span class="comments-count">
+                  <i class="fas fa-comment"></i>
+                  <%= post.comments_count || post.comments.size %> commentaire<%= "s" unless (post.comments_count || post.comments.size) == 1 %>
+                </span>
+                <span class="date">
+                  <i class="far fa-calendar"></i>
+                  <%= post.created_at.strftime("%d/%m/%Y") %>
+                </span>
+              </div>
+            <% end %>
+          <% end %>
+        <% else %>
+          <div class="empty-msg">
+            <i class="fas fa-inbox"></i>
+            <p>Aucun post trouvé avec ces critères.</p>
+            <p style="font-size: 0.9rem;">Essayez de modifier vos filtres de recherche.</p>
+          </div>
+        <% end %>
+      </div>
+    </div>
+
+    <!-- Détail du post sélectionné -->
+    <div class="post-detail">
+      <% if @selected_post %>
+        <div class="fade-in">
+          <h1><%= @selected_post.title %></h1>
+          <div class="meta">
+            <span class="author">
+              <i class="fas fa-user-circle"></i>
+              <%= @selected_post.user&.username || "Anonyme" %>
+            </span>
+            <span class="status-badge <%= "status-#{@selected_post.status}" %>">
+              <i class="fas fa-<%= @selected_post.status == 'published' ? 'globe' : 'edit' %>"></i>
+              <%= @selected_post.respond_to?(:status_name) ? @selected_post.status_name : @selected_post.status.to_s.capitalize %>
+            </span>
+            <span class="date">
+              <i class="far fa-calendar"></i>
+              Publié le <%= @selected_post.created_at.strftime("%d/%m/%Y à %H:%M") %>
+            </span>
+          </div>
+          
+          <div class="body">
+            <%= simple_format(@selected_post.body) %>
+          </div>
+
+          <div class="comments-section">
+            <div class="comments-header">
+              <h3><i class="fas fa-comments"></i> Commentaires</h3>
+              <span class="comments-count-badge">
+                <%= @selected_post.comments_count || @selected_post.comments.size %>
+              </span>
+            </div>
+
+            <div id="comments_list_<%= @selected_post.id %>" class="comments-list">
+              <% if @selected_post.comments.any? %>
+                <%= render @selected_post.comments.order(created_at: :desc) %>
+              <% else %>
+                <div class="empty-msg" style="padding: 30px 20px;">
+                  <i class="fas fa-comment-slash"></i>
+                  <p>Aucun commentaire pour le moment.</p>
+                  <p style="font-size: 0.9rem;">Soyez le premier à commenter ce post !</p>
+                </div>
+              <% end %>
+            </div>
+
+            <div class="comment-form-wrap">
+              <h4><i class="fas fa-pen"></i> Ajouter un commentaire</h4>
+              <%= render 'comments/form', post: @selected_post %>
+            </div>
+          </div>
+        </div>
+      <% else %>
+        <div class="empty-msg">
+          <i class="fas fa-mouse-pointer"></i>
+          <p>Sélectionnez un post pour voir les détails ici.</p>
+          <p style="font-size: 0.9rem;">Cliquez sur un post dans la liste à gauche.</p>
+        </div>
+      <% end %>
+    </div>
+
+  </div>
+
+  <!-- Script pour améliorer l'expérience utilisateur -->
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      // Animation des cartes au survol
+      const cards = document.querySelectorAll('.card');
+      cards.forEach(card => {
+        card.addEventListener('mouseenter', function() {
+          this.style.transform = 'translateY(-5px)';
+        });
+        
+        card.addEventListener('mouseleave', function() {
+          if (!this.classList.contains('active')) {
+            this.style.transform = 'translateY(0)';
+          }
+        });
+      });
+      
+      // Si un post est sélectionné, on le fait défiler dans la vue
+      const activeCard = document.querySelector('.card.active');
+      if (activeCard) {
+        activeCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+      
+      // Mise à jour dynamique du nombre de posts
+      const postCount = <%= @posts.count %>;
+      const postCountElement = document.querySelector('.posts-count');
+      if (postCountElement) {
+        postCountElement.textContent = `${postCount} post${postCount !== 1 ? 's' : ''} trouvé${postCount !== 1 ? 's' : ''}`;
+      }
+      
+      // Gestion du formulaire de commentaire
+      const commentForm = document.querySelector('form.new_comment');
+      if (commentForm) {
+        commentForm.addEventListener('submit', function() {
+          const submitBtn = this.querySelector('.btn-submit');
+          if (submitBtn) {
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Envoi en cours...';
+            submitBtn.disabled = true;
+          }
+        });
+      }
+    });
+  </script>
+</body>
+</html>
